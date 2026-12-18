@@ -68,6 +68,8 @@
 @media(max-width:760px){.inside{grid-template-columns:minmax(0,1fr);gap:14px}.inside>img{height:auto;aspect-ratio:16/10;max-height:60svh}.level>p{margin-bottom:10px}}
 .facts{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:32px clamp(32px,6vw,96px)}
 .facts dl{margin:0}
+.facts>div{display:grid;gap:20px;justify-items:start;align-content:start}
+.facts img{width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;border-radius:6px}
 .facts dl div{display:flex;justify-content:space-between;gap:24px;padding:16px 0;border-bottom:1px solid #2a4d50}
 .facts dt{color:var(--soft)}.facts dd{margin:0;text-align:right;font-weight:600}
 @media(max-width:860px){.facts{grid-template-columns:1fr}}
@@ -126,12 +128,13 @@
 <div class="level"><p>Quiet cabins at the waterline, and a door straight into the sea.</p><ul><li><h3><button data-img="stern" data-alt="Voyager’s stern, seen from above">Beach club</button></h3><div class="more-on"><p>A glass-roofed lounge at the stern for morning coffee, a swim or stargazing.</p></div></li><li><h3><button data-img="stateroom" data-alt="A stateroom with a large bed and wood paneling">VIP stateroom</button></h3><div class="more-on"><p>The full width of the yacht, with a king bed, sitting area, walk-in closet and windows on both sides.</p></div></li><li><h3><button data-img="ensuite" data-alt="A bathroom on board, with a walk-in shower and a window to the sea">Two guest staterooms</button></h3><div class="more-on"><p>Each made up with a king or two twins, with its own bathroom and a large window at sea level.</p></div></li></ul></div></div></div>
 </section>
 <section class="facts"><h2>Good to know</h2><dl>
-<div><dt>Overnight guests</dt><dd>Up to 6, in three staterooms</dd></div>
-<div><dt>Day guests</dt><dd>Up to 12</dd></div>
-<div><dt>Dining</dt><dd>8 indoors, 8 on deck</dd></div>
-<div><dt>Captain</dt><dd>U.S. Coast Guard licensed, 200-ton Master</dd></div>
-<div><dt>Quiet time at anchor</dt><dd>12+ hours on battery, generators off</dd></div>
-<div><dt>On board</dt><dd>Wi-Fi, Sonos throughout, streaming TV, water toys</dd></div>
+<div><dt>Length</dt><dd data-f="feet">90 ft</dd></div>
+<div><dt>Overnight guests</dt><dd data-f="sleeps">Up to 6, in three staterooms</dd></div>
+<div><dt>Day guests</dt><dd data-f="day">Up to 12</dd></div>
+<div data-her><dt>Dining</dt><dd>8 indoors, 8 on deck</dd></div>
+<div data-her><dt>Captain</dt><dd>U.S. Coast Guard licensed, 200-ton Master</dd></div>
+<div data-her><dt>Quiet time at anchor</dt><dd>12+ hours on battery, generators off</dd></div>
+<div><dt>On board</dt><dd data-f="board">Wi-Fi, Sonos throughout, streaming TV, water toys</dd></div>
 </dl></section>
 <section class="invite"><h2>Come and see her for yourself</h2><a class="btn" href="index.html#contact">Plan your voyage <svg class="icon"><use href="#i-go"/></svg></a></section>
 </main>
@@ -154,6 +157,7 @@
 </footer>
 
 <script src="site.js"></script>
+<script src="content.js"></script>
 <script>
 {
 /* one choice, deck and room, drives the hull, the list and the photo */

@@ -10,6 +10,14 @@ const sunOn=day=>{const rad=Math.PI/180,lat=47.63*rad,offset=seattleHour.format(
   half:d=>Math.acos(Math.max(-1,Math.sin(d*rad)/(Math.cos(lat)*Math.cos(tilt))-Math.tan(lat)*Math.tan(tilt)))/rad/15}};
 const clock=h=>{const m=Math.round(h*60)%1440,k=Math.floor(m/60);return `${k%12||12}:${String(m%60).padStart(2,'0')} ${k<12?'am':'pm'}`};
 
+/* Yachts, services, destinations and events as saved by the admin dashboard, which is served from the same address: published ones only,
+   in the order the pages show them. null for everyone who has not edited anything, and the pages then stay as written */
+const liveContent=(()=>{try{const c=JSON.parse(localStorage.getItem('voyager-content')),on=l=>l.filter(r=>r.status==='Published');
+ return c&&{yachts:on(c.yachts),services:on(c.services),destinations:on(c.destinations).sort((a,b)=>a.lat-b.lat),
+  events:on(c.events).filter(r=>r.spaces!=='Cancelled').sort((a,b)=>a.date.slice(5).localeCompare(b.date.slice(5)))}}catch{return null}})();
+const esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
+addEventListener('storage',e=>{if(e.key==='voyager-content')location.reload()});
+
 /* shared by every page: solid header on scroll, mega menu, full-screen menu */
 {
 const top=document.getElementById('top'),menu=document.getElementById('menu');
@@ -43,21 +51,31 @@ const mega={
   ['Longer voyages',[
    ['seattle-puget-sound','Seattle and Puget Sound','','gig-harbor.webp'],
    ['san-juans-to-alaska','The San Juans to Alaska','','chatterbox-falls.webp']]]]}};
+/* the menu follows what is published: gone, renamed or added there means the same here */
+if(liveContent){
+ const {destinations,services,events}=liveContent,follow=(m,records,place)=>{
+  m.groups.forEach(g=>{g[1]=g[1].filter(l=>records.some(r=>r.page===l[0])).map(l=>{const r=records.find(r=>r.page===l[0]&&!r.when);
+   return r?.edited?.includes('name')?[l[0],esc(r.name),l[2],l[3]]:l})});
+  records.filter(r=>!r.page&&!r.when).forEach(r=>{const at=place(r);let g=m.groups.find(g=>g[0]===at);if(!g)m.groups.push(g=[at,[]]);g[1].push([r.id,esc(r.name),'',esc(r.image),true])});
+  m.groups=m.groups.filter(g=>g[1].length)};
+ follow(mega['destinations.html'],destinations,r=>esc(r.region));
+ follow(mega['experiences.html'],[...services,...events],r=>/several/i.test(r.duration)?'Longer voyages':'An evening or a day');
+}
 const page=location.pathname.split('/').pop().replace('.html','');
-const link=([href,name,line,photo])=>`<li><a href="${href}.html" data-photo="${photo}"${href===page?' aria-current="page"':''}>${name}${line?`<small>${line}</small>`:''}</a></li>`;
-const lists=m=>m.groups.map(([name,links])=>`<div><p>${name}</p><ul>${links.map(link).join('')}</ul></div>`).join('');
+const link=([href,name,line,photo,added],from)=>`<li><a href="${added?from+'#'+href:href+'.html'}" data-photo="${photo}"${href===page?' aria-current="page"':''}>${name}${line?`<small>${line}</small>`:''}</a></li>`;
+const lists=(m,from)=>m.groups.map(([name,links])=>`<div><p>${name}</p><ul>${links.map(l=>link(l,from)).join('')}</ul></div>`).join('');
 const down='<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.5l6 6 6-6"/></svg>';
 const items=[];
 const show=(item,on)=>{clearTimeout(item.wait);
  if(on)items.forEach(i=>i!==item&&show(i,false));
  item.li.classList.toggle('open',on);item.btn.setAttribute('aria-expanded',on);
  top.classList.toggle('mega-open',items.some(i=>i.li.classList.contains('open')));
- if(on&&!item.img.getAttribute('src'))item.img.src='assets/'+item.first};
+ if(on&&item.first&&!item.img.getAttribute('src'))item.img.src='assets/'+item.first};
 Object.entries(mega).forEach(([href,m],n)=>{
  const a=top.querySelector(`.bar li>a[href="${href}"]`),li=a.parentElement,name=a.textContent;
  a.insertAdjacentHTML('afterend',`<button class="drop" aria-expanded="false" aria-controls="mega-${n}" aria-label="${name} menu">${down}</button>
-<div class="mega" id="mega-${n}"><div class="cols">${lists(m)}</div><img alt="" width="600" height="400"><a class="all" href="${href}">${m.all} <svg class="icon"><use href="#i-go"/></svg></a></div>`);
- const panel=li.querySelector('.mega'),item={li,btn:li.querySelector('.drop'),img:panel.querySelector('img'),first:m.groups[0][1][0][3],wait:0};
+<div class="mega" id="mega-${n}"><div class="cols">${lists(m,href)}</div><img alt="" width="600" height="400"><a class="all" href="${href}">${m.all} <svg class="icon"><use href="#i-go"/></svg></a></div>`);
+ const panel=li.querySelector('.mega'),item={li,btn:li.querySelector('.drop'),img:panel.querySelector('img'),first:m.groups[0]?.[1][0][3],wait:0};
  items.push(item);li.classList.add('has-mega');
  /* a mouse opens it on hover; touch and keyboard use the arrow button */
  li.addEventListener('pointerenter',e=>{if(e.pointerType!=='mouse')return;clearTimeout(item.wait);item.wait=setTimeout(()=>show(item,true),90)});
@@ -68,7 +86,7 @@ Object.entries(mega).forEach(([href,m],n)=>{
  const preview=e=>{const l=e.target.closest('[data-photo]');if(l)item.img.src='assets/'+l.dataset.photo};
  panel.addEventListener('pointerover',preview);panel.addEventListener('focusin',preview);
  /* the same links, folded, in the full-screen menu */
- menu.querySelector(`li>a[href="${href}"]`).insertAdjacentHTML('afterend',`<details><summary>See all ${name.toLowerCase()} ${down}</summary><div class="cols">${lists(m)}</div></details>`);
+ menu.querySelector(`li>a[href="${href}"]`).insertAdjacentHTML('afterend',`<details><summary>See all ${name.toLowerCase()} ${down}</summary><div class="cols">${lists(m,href)}</div></details>`);
 });
 document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;const item=items.find(i=>i.li.classList.contains('open'));
  if(item){if(item.li.contains(document.activeElement))item.btn.focus();show(item,false)}});

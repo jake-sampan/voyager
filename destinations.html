@@ -19,9 +19,9 @@ html{scroll-padding-top:176px}
 .course{position:sticky;top:72px;z-index:10;padding:8px var(--gut) 0;background:var(--deep);--p:0;--yw:clamp(64px,7vw,92px)}
 .track{position:relative;height:88px}
 .track::before,.track::after{content:"";position:absolute;left:0;top:40px;height:2px;width:100%;background:rgba(238,246,243,.3)}
-.track::after{width:calc(var(--yw)/2 + var(--p)/4*(100% - var(--yw)));background:var(--coral)}
-.course img{position:absolute;z-index:1;left:calc(var(--p)/4*(100% - var(--yw)));top:calc(39px - var(--yw)*.37);width:var(--yw);height:auto;pointer-events:none}
-.course a{position:absolute;top:22px;left:calc(var(--yw)/2 + var(--i)/4*(100% - var(--yw)));transform:translateX(-50%);min-width:44px;height:62px;padding-top:30px;text-align:center;white-space:nowrap;text-decoration:none;font-size:15px;font-weight:600;color:var(--soft)}
+.track::after{width:calc(var(--yw)/2 + var(--p)/var(--n,4)*(100% - var(--yw)));background:var(--coral)}
+.course img{position:absolute;z-index:1;left:calc(var(--p)/var(--n,4)*(100% - var(--yw)));top:calc(39px - var(--yw)*.37);width:var(--yw);height:auto;pointer-events:none}
+.course a{position:absolute;top:22px;left:calc(var(--yw)/2 + var(--i)/var(--n,4)*(100% - var(--yw)));transform:translateX(-50%);min-width:44px;height:62px;padding-top:30px;text-align:center;white-space:nowrap;text-decoration:none;font-size:15px;font-weight:600;color:var(--soft)}
 .course a::before{content:"";position:absolute;left:50%;top:14px;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:var(--foam)}
 .course a[aria-current]{color:var(--foam)}.course a[aria-current]::before{background:var(--coral)}
 .course i{font-style:normal}.course b{display:none;font-weight:inherit}
@@ -135,6 +135,7 @@ html{scroll-padding-top:176px}
 </footer>
 
 <script src="site.js"></script>
+<script src="content.js"></script>
 <script>
 {
 /* she sails with the page: whole numbers are stops, the rest is the water between them */

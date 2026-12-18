@@ -44,14 +44,14 @@
 .rail input::-webkit-slider-thumb{-webkit-appearance:none;width:var(--yw);height:100%;background:none;border:0}
 .rail input::-moz-range-thumb{width:var(--yw);height:100%;background:none;border:0;opacity:0}
 .line{position:absolute;left:0;right:0;top:calc(var(--yw)*.38 + 6px);height:2px;background:rgba(238,246,243,.35)}
-.line::after{content:"";position:absolute;inset:0 auto 0 0;width:calc(var(--yw)/2 + var(--p)/4*(100% - var(--yw)));background:var(--coral)}
-.yacht{position:absolute;z-index:2;top:0;left:calc(var(--p)/4*(100% - var(--yw)));width:var(--yw);pointer-events:none;filter:drop-shadow(0 8px 10px rgba(4,16,18,.45))}
+.line::after{content:"";position:absolute;inset:0 auto 0 0;width:calc(var(--yw)/2 + var(--p)/var(--n,4)*(100% - var(--yw)));background:var(--coral)}
+.yacht{position:absolute;z-index:2;top:0;left:calc(var(--p)/var(--n,4)*(100% - var(--yw)));width:var(--yw);pointer-events:none;filter:drop-shadow(0 8px 10px rgba(4,16,18,.45))}
 .yacht img{width:100%;height:auto;transform-origin:50% 100%;transition:transform .5s var(--ease)}
 .yacht.south img{transform:scaleX(-1)}
 .rail input:focus-visible~.yacht{outline:3px solid var(--coral);outline-offset:8px;border-radius:10px}
 .hint{position:absolute;left:calc(var(--yw) + 16px);top:calc(var(--yw)*.38 - 32px);display:flex;align-items:center;gap:8px;font-size:16px;font-weight:600;white-space:nowrap;opacity:calc(1 - var(--p)*5)}
 .hint .icon{color:var(--coral)}
-.marks span{position:absolute;top:calc(var(--yw)*.38 + 2px);left:calc(var(--yw)/2 + var(--i)/4*(100% - var(--yw)));transform:translateX(-50%);padding-top:18px;font-size:15px;font-weight:500;color:var(--soft);white-space:nowrap;transition:color .25s}
+.marks span{position:absolute;top:calc(var(--yw)*.38 + 2px);left:calc(var(--yw)/2 + var(--i)/var(--n,4)*(100% - var(--yw)));transform:translateX(-50%);padding-top:18px;font-size:15px;font-weight:500;color:var(--soft);white-space:nowrap;transition:color .25s}
 .marks span::before{content:"";position:absolute;top:0;left:50%;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:var(--foam)}
 .marks .on{color:var(--foam);font-weight:700}
 .marks .on::before{background:var(--coral)}
@@ -106,6 +106,17 @@
  @keyframes arrive{from{transform:translateX(-16vw)}to{transform:none}}
 }}
 
+/* charter services: a photo listing, which folds to small photos beside the names on a phone */
+.services{padding-bottom:0}
+.services ul{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(32px,4vw,52px) clamp(20px,2.4vw,32px)}
+.services li a{display:block;text-decoration:none}
+.services img{width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;border-radius:6px}
+.services h3{margin:16px 0 4px;font-size:clamp(23px,2.1vw,29px)}
+.services li p{color:var(--soft)}
+@media(hover:hover){.services li a:hover h3{text-decoration:underline;text-decoration-color:var(--coral);text-decoration-thickness:2px}}
+@media(max-width:900px){.services ul{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.services ul{grid-template-columns:1fr;gap:20px}.services li a{display:grid;grid-template-columns:120px minmax(0,1fr);gap:0 18px;align-content:center}.services img{grid-row:span 2}.services h3{margin:0;align-self:end}}
+
 /* occasions */
 .occ{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,5fr);gap:clamp(28px,5vw,80px);align-items:center}
 .occ li a{display:flex;align-items:center;text-decoration:none;padding:clamp(8px,.9vw,13px) 0;font:400 clamp(27px,3.5vw,46px)/1.15 Marcellus,serif;color:#86aaa6;transition:color .25s,transform .5s var(--ease)}
@@ -123,7 +134,8 @@
 .events{padding-top:0;scroll-margin-top:40px}
 .dates{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);grid-template-rows:repeat(2,minmax(270px,1fr));gap:16px}
 .date{position:relative;display:grid;align-content:end;gap:6px;padding:clamp(20px,2.4vw,34px);border-radius:6px;overflow:hidden;isolation:isolate;text-decoration:none;min-height:270px}
-.date:first-child{grid-row:1/-1}
+.date:first-child,.date:last-child:nth-child(2){grid-row:1/-1}
+.date:only-child{grid-column:1/-1}
 .date img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;transition:transform 1.2s var(--ease)}
 .date::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(12,36,39,.55),transparent 75%),linear-gradient(transparent 5%,rgba(12,36,39,.78) 55%,rgba(12,36,39,.95) 85%)}
 .date p{color:#d3e4e0;font-size:16px;max-width:46ch}
@@ -269,6 +281,21 @@
  </div>
 </section>
 
+<section class="services" id="services">
+ <div class="head"><h2>Charter services</h2><p class="lede">An evening on the lake, a day with friends, or weeks on the way to Alaska. Every charter is private, with captain and crew.</p><a class="more" href="experiences.html">Find the one that fits <svg class="icon"><use href="#i-go"/></svg></a></div>
+ <ul>
+  <li data-id="sunset-cruise"><a href="sunset-cruise.html"><img src="assets/hero-poster.jpg" alt="Voyager at anchor beneath a forested shore" width="600" height="400" loading="lazy"><h3>Sunset cruise</h3><p>Half day, up to 12 guests</p></a></li>
+  <li data-id="champagne-brunch"><a href="champagne-brunch.html"><img src="assets/salon.jpg" alt="The galley counter, set with fruit and drinks" width="600" height="400" loading="lazy"><h3>Champagne brunch</h3><p>Half day, up to 12 guests</p></a></li>
+  <li data-id="dinner-extravaganza"><a href="dinner-extravaganza.html"><img src="assets/deck-bar.jpg" alt="Wine and glasses on the upper deck" width="600" height="400" loading="lazy"><h3>Dinner extravaganza</h3><p>Half day, up to 6 guests</p></a></li>
+  <li data-id="spa-on-the-seas"><a href="spa-on-the-seas.html"><img src="assets/sunpad.jpg" alt="Shaded sun pad on the foredeck" width="600" height="400" loading="lazy"><h3>Spa on the seas</h3><p>Half day or full day, up to 12 guests</p></a></li>
+  <li data-id="party-at-the-dock"><a href="party-at-the-dock.html"><img src="assets/guests-on-deck.jpg" alt="Guests gathered on the upper deck" width="600" height="400" loading="lazy"><h3>Party at the dock</h3><p>Half day or full day, up to 12 guests</p></a></li>
+  <li data-id="lake-washington-tour"><a href="lake-washington-tour.html"><img src="assets/lake-washington.webp" alt="Voyager cruising on Lake Washington" width="600" height="400" loading="lazy"><h3>Lake Washington tour</h3><p>Half day or full day, up to 12 guests</p></a></li>
+  <li data-id="weddings-engagements"><a href="weddings-engagements.html"><img src="assets/bc-sunrise.jpg" alt="Voyager on still water at first light" width="600" height="400" loading="lazy"><h3>Weddings and engagements</h3><p>Full day, up to 6 guests</p></a></li>
+  <li data-id="seattle-puget-sound"><a href="seattle-puget-sound.html"><img src="assets/bell-harbor.jpg" alt="Seattle’s skyline and Bell Harbor Marina at dusk" width="600" height="400" loading="lazy"><h3>Seattle and Puget Sound</h3><p>Several days or weeks, up to 6 guests</p></a></li>
+  <li data-id="san-juans-to-alaska"><a href="san-juans-to-alaska.html"><img src="assets/misty-fjord-ak.jpg" alt="Misty fjord in Southeast Alaska" width="600" height="400" loading="lazy"><h3>The San Juans to Alaska</h3><p>Several days or weeks, up to 6 guests</p></a></li>
+ </ul>
+</section>
+
 <section id="experiences">
  <div class="head"><h2>What’s the occasion?</h2><a class="more" href="experiences.html">See all experiences <svg class="icon"><use href="#i-go"/></svg></a></div>
  <div class="occ">
@@ -344,13 +371,14 @@
 </footer>
 
 <script src="site.js"></script>
+<script src="content.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
 const calm=matchMedia('(prefers-reduced-motion:reduce)');
 const go='<svg class="icon"><use href="#i-go"/></svg>';
 
-const dests=[
+let dests=[
  {k:'seattle',n:'Seattle',say:'Seattle and Puget Sound',lat:47.6,img:'bell-harbor',p:'Iconic skyline, island inlets and historic harbors, with waterfront dining and the Sound close at hand.'},
  {k:'sanjuan',n:'San Juan Islands',say:'the San Juan Islands',lat:48.5,img:'wake',p:'Island-hop through serene bays, remote parks and charming towns, with hiking, kayaking and orca sightings along the way.'},
  {k:'victoria',n:'Victoria',say:'Victoria',lat:48.4,img:'onboard',p:'Cross into British Columbia for a harbor city, then slip back to a quiet anchorage for the night.'},
@@ -363,7 +391,7 @@ const occs=[
  {k:'party',href:'party-at-the-dock',n:'A celebration',say:'a celebration',img:'guests-on-deck',alt:'Guests gathered on the upper deck',p:'Birthdays, company offsites and private events, with cocktails, music and the view from the deck.'},
  {k:'ring',href:'weddings-engagements',n:'A wedding',say:'a wedding or engagement',img:'deck-bar',alt:'Wine and glasses on the upper deck, with mountains behind',p:'Proposals, elopements or honeymoons on a romantic private cruise, champagne in hand.'},
  {k:'map',href:'san-juans-to-alaska',n:'Something of our own',say:'a trip of our own design',img:'chart',alt:'The salon, with a chart of the coast on the wall',p:'From island-hopping to whale watching, we tailor the route to your vision, pace and destination.'}];
-const dates=[['holiday','the holiday boat parades'],['july4','July 4 fireworks'],['seafair','Seafair'],['opening','Opening Day'],['game','a game day cruise'],['newyear','New Year’s Eve']];
+let dates=[['holiday','the holiday boat parades'],['july4','July 4 fireworks'],['seafair','Seafair'],['opening','Opening Day'],['game','a game day cruise'],['newyear','New Year’s Eve']];
 const rooms=[
  {n:'Beach club',x:3.5,y:78,img:'stern',alt:'Voyager’s stern, seen from above',p:'Step off the swim platform and into the water. A full set of water toys is on board.'},
  {n:'Upper deck',x:21,y:42,img:'upper-deck',alt:'Upper deck with bar, sofas and shade sail',p:'A bar, deep sofas and a shade sail, with Sonos audio throughout the yacht.'},
@@ -372,8 +400,20 @@ const rooms=[
  {n:'Pilothouse',x:62,y:31,img:'pilothouse',alt:'Voyager’s pilothouse and bow',p:'U.S.C.G. Master Captains with a 200-ton license, and more than 100,000 nautical miles at sea.'},
  {n:'Foredeck',x:76,y:46,img:'foredeck',alt:'Foredeck sun pads facing snow-capped mountains',p:'Sun pads and shade right at the bow, with nothing between you and the view.'}];
 
+/* the stops and dates staff have published, or changed, in the admin dashboard. The route needs two stops to sail between */
+if(liveContent){
+ const said=(r,own,k,field)=>own&&!r.edited?.includes(field)?own[k]:r[field];
+ const live=liveContent.destinations.map(r=>{const own=dests.find(d=>d.k===r.id),named=r.edited?.includes('name');
+  return{k:r.id,n:own&&!named?own.n:r.name,say:own&&!named?own.say:r.name,lat:said(r,own,'lat','lat'),img:own&&!r.edited?.includes('image')?own.img+'.jpg':r.image,p:said(r,own,'p','description')}});
+ if(live.length>1){dests=live;const [a,b]=[live[0],live.at(-1)];
+  if(a.k!=='seattle'||b.k!=='alaska')$('destinations').querySelector('.lede').textContent=`Keep scrolling to travel from ${a.n} to ${b.n}, or drag the yacht yourself.`}
+ else $('destinations').style.display='none';
+ dates=liveContent.events.filter(r=>r.spaces!=='Full').map(r=>{const own=dates.find(d=>d[0]===r.id);return own&&!r.edited?.includes('name')?own:[r.id,r.name]});
+}
+const end=dests.length-1;
+
 /* one voyage, shown everywhere the sentence appears */
-const opt=([k,s])=>`<option value="${k}">${s}</option>`;
+const opt=([k,s])=>`<option value="${k}">${esc(s)}</option>`;
 const fill={dest:`<option value="" disabled selected>Choose a destination</option>${dests.map(d=>opt([d.k,d.say])).join('')}`,occ:`<option value="" disabled selected>Choose an occasion</option>${occs.map(o=>opt([o.k,o.say])).join('')}<optgroup label="Seattle events">${dates.map(opt).join('')}</optgroup>`};
 const binds=[...document.querySelectorAll('[data-bind]')];
 const plan=(field,value)=>binds.filter(s=>s.dataset.bind===field&&s.value!==value).forEach(s=>{
@@ -384,17 +424,18 @@ document.addEventListener('click',e=>{const a=e.target.closest('a[data-dest],a[d
 
 /* sail her north */
 const voyage=$('destinations'),passage=$('passage'),sail=$('sail'),yacht=$('yacht'),stop=$('stop');
-$('sky').innerHTML=dests.map(d=>`<img src="assets/${d.img}.jpg" alt="" loading="lazy">`).join('');
-$('marks').innerHTML=dests.map((d,i)=>`<span style="--i:${i}"><i>${d.n}</i><b>${Math.floor(d.lat)}°</b></span>`).join('');
+$('sky').innerHTML=dests.map(d=>`<img src="assets/${esc(d.img.includes('.')?d.img:d.img+'.jpg')}" alt="" loading="lazy">`).join('');
+$('marks').innerHTML=dests.map((d,i)=>`<span style="--i:${i}"><i>${esc(d.n)}</i><b>${Math.floor(d.lat)}°</b></span>`).join('');
 const layers=[...$('sky').children],marks=[...$('marks').children];
+sail.max=end;passage.style.setProperty('--n',end);
 let at=-1,pos=0,goal=0,run=0,last=0,swap=0;
 const showStop=()=>{const d=dests[at];stop.querySelector('h3').textContent=d.n;stop.querySelector('p').textContent=d.p;
- const a=stop.querySelector('a');a.dataset.dest=d.k;a.innerHTML=`Take us to ${d.k==='sanjuan'?d.say:d.n} ${go}`;stop.style.opacity=1};
+ const a=stop.querySelector('a');a.dataset.dest=d.k;a.innerHTML=`Take us to ${esc(d.k==='sanjuan'?d.say:d.n)} ${go}`;stop.style.opacity=1};
 const draw=p=>{
  if(Math.abs(p-pos)>.001)yacht.classList.toggle('south',p<pos);
  pos=p;sail.value=p;passage.style.setProperty('--p',p);
  layers.forEach((l,i)=>i&&l.style.setProperty('--t',Math.min(1,Math.max(0,p-i+1))));
- const i=Math.min(3,Math.floor(p));$('lat').textContent=(dests[i].lat+(dests[i+1].lat-dests[i].lat)*(p-i)).toFixed(1);
+ const i=Math.min(end-1,Math.floor(p));$('lat').textContent=(dests[i].lat+(dests[i+1].lat-dests[i].lat)*(p-i)).toFixed(1);
  const near=Math.round(p);if(near===at)return;
  const first=at<0;at=near;marks.forEach((m,j)=>m.classList.toggle('on',j===at));sail.setAttribute('aria-valuetext',`${dests[at].n}. ${dests[at].p}`);
  clearTimeout(swap);if(first||calm.matches)return showStop();
@@ -406,19 +447,19 @@ const halt=()=>{cancelAnimationFrame(run);run=0};
 const sailTo=to=>{goal=to;if(calm.matches)return draw(Math.round(to));if(!run){last=performance.now();run=requestAnimationFrame(tick)}};
 /* the page's scroll position decides where she is, and she lingers at each stop. On a screen shorter than the scene, its foot stays in view */
 const spare=()=>voyage.offsetHeight-passage.offsetHeight;
-const follow=()=>{const top=Math.min(0,innerHeight-passage.offsetHeight);passage.style.top=top+'px';
- const q=4*Math.min(1,Math.max(0,(top-voyage.getBoundingClientRect().top)/spare())),i=Math.min(3,Math.floor(q)),f=q-i,p=i+f*f*(3-2*f);
+const follow=()=>{if(!voyage.offsetHeight)return;const top=Math.min(0,innerHeight-passage.offsetHeight);passage.style.top=top+'px';
+ const q=end*Math.min(1,Math.max(0,(top-voyage.getBoundingClientRect().top)/spare())),i=Math.min(end-1,Math.floor(q)),f=q-i,p=i+f*f*(3-2*f);
  if(p!==goal)sailTo(p)};
 addEventListener('scroll',follow,{passive:true});addEventListener('resize',follow);
 /* the rail and the keys sail to a stop, then move the page to match so the next scroll carries on from there */
-const dock=i=>{sailTo(i);scrollTo({top:scrollY+voyage.getBoundingClientRect().top-Math.min(0,innerHeight-passage.offsetHeight)+i/4*spare(),behavior:'instant'})};
+const dock=i=>{sailTo(i);scrollTo({top:scrollY+voyage.getBoundingClientRect().top-Math.min(0,innerHeight-passage.offsetHeight)+i/end*spare(),behavior:'instant'})};
 /* a tap on the rail sails there, a drag follows the finger, letting go settles on the nearest stop */
 sail.addEventListener('input',()=>{const to=+sail.value;if(Math.abs(to-pos)>.45)return sailTo(Math.round(to));halt();goal=to;draw(to)});
 ['change','pointerup'].forEach(t=>sail.addEventListener(t,()=>dock(Math.round(goal))));
 /* a swipe up or down that starts on the rail is the page scrolling, not a drag */
 sail.addEventListener('pointercancel',follow);
 sail.addEventListener('keydown',e=>{const d={ArrowRight:1,ArrowUp:1,PageUp:1,ArrowLeft:-1,ArrowDown:-1,PageDown:-1}[e.key];
- if(d)dock(Math.min(4,Math.max(0,Math.round(goal)+d)));else if(e.key==='Home')dock(0);else if(e.key==='End')dock(4);else return;e.preventDefault()});
+ if(d)dock(Math.min(end,Math.max(0,Math.round(goal)+d)));else if(e.key==='Home')dock(0);else if(e.key==='End')dock(end);else return;e.preventDefault()});
 draw(0);follow();
 /* other pages link here with a plan, such as ?dest=alaska&occ=food */
 const asked=new URLSearchParams(location.search);
