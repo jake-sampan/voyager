@@ -1,8 +1,12 @@
 /* Shows the yachts, services, destinations and events saved by the admin dashboard in this browser (see liveContent in site.js).
    With nothing saved, every page stays exactly as written. Records are matched by id; new ones copy an existing block. */
-if(liveContent){
+{
 const $=(s,el=document)=>el.querySelector(s);
-const {yachts,services,destinations,events}=liveContent;
+/* shortcut: these two copy the admin's yachts (admin-voyager data.js) so every visitor sees them; replace with a shared database */
+const extra=[
+ {id:'meridian',name:'Meridian',headline:'Sixty-eight feet for a smaller party',feet:68,capacity:8,sleeps:4,cabins:2,image:'upper-deck.jpg',description:'Meridian is quick and quiet, built for day trips around Puget Sound and a night or two in the San Juans. You charter the whole yacht, with her captain and crew.',amenities:['Wi-Fi','Sonos throughout','water toys']},
+ {id:'north-star',name:'North Star',headline:'Room to spread out, with a long swim platform',feet:82,capacity:10,sleeps:8,cabins:4,image:'bow-morning.webp',description:'North Star sleeps eight in four staterooms and has a wide aft deck for long dinners. She suits a week among the islands. You charter the whole yacht, with her captain and crew.',amenities:['Wi-Fi','streaming TV','water toys','full galley']}];
+const {yachts,services,destinations,events}=liveContent||{yachts:extra};
 const count=n=>['no','one','two','three','four','five','six','seven','eight','nine','ten'][n]||n;
 const was=(r,field)=>!r.edited?.includes(field); /* true while staff have not touched that field */
 const photo=(img,r)=>{const src='assets/'+r.image;if(img.getAttribute('src')!==src){img.src=src;img.alt=r.name}};
@@ -15,6 +19,7 @@ const sync=(box,records,find,fill)=>{if(!box)return;
  box.replaceChildren(...keep)};
 const byId=box=>r=>$(`[data-id="${CSS.escape(r.id)}"]`,box);
 
+if(liveContent){
 /* destinations page: the route line and the stops, south to north */
 const course=$('#course');
 if(course){
@@ -69,6 +74,8 @@ if(dates){
  if(three.length<3){$('#events h2').textContent=`${three.length>1?'Two dates':'A date'} that fill${three.length>1?'':'s'} first`;if(!three.length)$('#events').style.display='none'}
 }
 
+}
+
 /* yacht page: Voyager's own words and figures, then any other yacht below her */
 const facts=$('.facts');
 if(facts){
@@ -77,7 +84,7 @@ if(facts){
   put('feet',r.feet+' ft');put('sleeps',r.sleeps?`Up to ${r.sleeps}, in ${count(r.cabins)} stateroom${r.cabins===1?'':'s'}`:'Day trips only');put('day','Up to '+r.capacity);if(r.amenities.length)put('board',r.amenities.join(', '));else $('[data-f=board]',el).parentElement.remove()};
  const her=yachts.find(r=>r.id==='voyager');
  if(her){if(her.headline)$('.lead h1').textContent=her.headline;$('.lead .lede').textContent=her.description;figures(facts,her)}
- else{$('.lead h1').textContent=yachts.length?'Our yachts':'No yacht to show right now';$('.lead .lede').remove();$('#decks').style.display=facts.style.display='none'}
+ else if(liveContent){$('.lead h1').textContent=yachts.length?'Our yachts':'No yacht to show right now';$('.lead .lede').remove();$('#decks').style.display=facts.style.display='none'}
  const others=yachts.filter(r=>r!==her).map(r=>{const el=spare.cloneNode(true),side=document.createElement('div'),img=new Image(),p=document.createElement('p'),a=$('.invite .btn').cloneNode(true),h=$('h2',el);
   el.id=r.id;el.querySelectorAll('[data-her]').forEach(x=>x.remove());h.replaceWith(side);h.textContent=r.headline||r.name;p.className='lede';p.textContent=r.description;img.loading='lazy';photo(img,r);
   a.href=trip(r);words(a,'Plan a trip on '+r.name);side.append(img,h,p,a);figures(el,r);return el});
