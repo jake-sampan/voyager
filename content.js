@@ -84,3 +84,23 @@ if(facts){
  facts.after(...others);
 }
 }
+
+/* The reservation form as published by the admin dashboard's form builder (saved in this browser as voyager-form). With none saved, the form stays as written.
+   Fields are named as the page's script expects: name, date (id dt), message, and a destination list that data-bind="dest" fills. */
+{
+const form=document.getElementById('f');let saved;
+try{saved=JSON.parse(localStorage.getItem('voyager-form'))}catch{}
+if(form&&Array.isArray(saved)&&saved.length){
+ const names={name:'name',email:'email',phone:'phone',depart:'date',ret:'return-date',guests:'guests',requests:'message',terms:'terms',destination:'destination',yacht:'yacht',service:'service'};
+ const html=saved.map(f=>{const n=names[f.key]||f.key,req=f.required?' required':'',lab=esc(f.label);
+  if(f.type==='check')return `<label class="full tick"><input type="checkbox" name="${n}"${req}>${lab}</label>`;
+  const head=f.required?lab:`<span><b>${lab}</b> (optional)</span>`;
+  const wide=f.type==='textarea'?' class="full"':'';
+  if(f.type==='select')return `<label>${head}<select name="${n}"${f.key==='destination'?' data-bind="dest"':''}${req}><option value="">Choose one</option>${(f.options||[]).map(o=>`<option>${esc(o)}</option>`).join('')}</select></label>`;
+  if(f.type==='textarea')return `<label${wide}>${head}<textarea name="${n}"${req}></textarea></label>`;
+  const id=f.key==='name'?' id="fn"':f.key==='depart'?' id="dt"':'';
+  return `<label>${head}<input${id} name="${n}" type="${f.type}"${f.type==='number'?' min="1" step="1"':''}${f.key==='email'?' autocomplete="email"':''}${f.key==='name'?' autocomplete="name"':''}${req}></label>`}).join('');
+ const fields=form.querySelector('.fields'),send=fields.querySelector('.full:has(button)'),sent=fields.querySelector('#sent');
+ form.querySelector('.say')?.remove();
+ fields.replaceChildren();fields.insertAdjacentHTML('beforeend',html);fields.append(send,sent);
+}}

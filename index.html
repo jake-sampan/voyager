@@ -183,6 +183,8 @@
 .fields label span{font-weight:500}
 .fields input,.fields textarea{width:100%;min-height:54px;padding:13px 15px;font:17px Manrope,sans-serif;color:var(--deep);caret-color:var(--deep);background:#ffd9cc;border:1.5px solid var(--deep);border-radius:6px;transition:background .2s}
 .fields input:focus,.fields textarea:focus{background:#fff1ec}
+.fields select{width:100%;min-height:54px;padding:13px 15px;font:17px Manrope,sans-serif;color:var(--deep);background:#ffd9cc;border:1.5px solid var(--deep);border-radius:6px}
+.fields .tick{display:flex;align-items:center;gap:12px;font-weight:500}.fields .tick input{width:22px;min-height:0;height:22px;flex:none}
 .fields textarea{min-height:112px;resize:vertical;line-height:1.5}
 .fields ::placeholder{color:#6d3f30;opacity:1}
 .reserve .btn{background:var(--deep);color:var(--foam);min-height:58px;padding:0 32px}
@@ -465,9 +467,9 @@ draw(0);follow();
 const asked=new URLSearchParams(location.search);
 ['dest','occ'].forEach(f=>{const v=asked.get(f);if(v&&binds.some(s=>s.dataset.bind===f&&[...s.options].some(o=>o.value===v)))plan(f,v)});
 /* the sunset page sends a date; the field ignores anything that is not one */
-if(asked.get('date'))$('dt').value=asked.get('date');
+if(asked.get('date')&&$('dt'))$('dt').value=asked.get('date');
 /* it also sends the evening, and the pricing page the trip and season, as words for the message */
-const note=$('f').elements.message;if(asked.get('trip')&&!note.value)note.value=`Trip: ${asked.get('trip').slice(0,400)}`;
+const note=$('f').elements.message;if(note&&asked.get('trip')&&!note.value)note.value=`Trip: ${asked.get('trip').slice(0,400)}`;
 
 /* swap a photo and its words, with the new photo decoded first so nothing flashes */
 const tell=(box,d)=>{box.querySelector('img').alt=d.alt;box.querySelector('p').textContent=d.p};
@@ -522,9 +524,14 @@ q.addEventListener('keydown',e=>{const d={ArrowLeft:-1,ArrowRight:1}[e.key];if(d
 q.addEventListener('scroll',ends,{passive:true});ends();
 
 /* reservation */
-$('dt').min=new Date().toLocaleDateString('en-CA');
-$('f').addEventListener('submit',e=>{e.preventDefault();const s=e.target.elements,say=n=>s[n].selectedOptions[0].textContent;
- $('sent').textContent=`Thank you, ${$('fn').value.trim()}. We have you down for ${say('destination')}, for ${say('occasion')}. On the live site this would go to the charter team; this mockup does not send it.`});
+if($('dt'))$('dt').min=new Date().toLocaleDateString('en-CA');
+$('f').addEventListener('submit',e=>{e.preventDefault();const s=e.target.elements,say=n=>s[n]?.selectedOptions?.[0]?.textContent,to=say('destination'),why=say('occasion');
+ /* kept in this browser for the admin dashboard's Inquiries page. shortcut: needs a server before staff on other computers can see it */
+ const v=n=>(s[n]?.value||'').trim(),extra=[to&&`Destination: ${to}`,why&&`Occasion: ${why}`,v('return-date')&&`Return: ${v('return-date')}`,v('service')&&`Service: ${v('service')}`].filter(Boolean).join('. ');
+ try{const all=JSON.parse(localStorage.getItem('voyager-enquiries'))||[];
+  all.push({id:'INQ-WEB-'+Date.now().toString(36).toUpperCase(),name:v('name')||`${v('first-name')} ${v('last-name')}`.trim(),email:v('email'),phone:v('phone'),yacht:v('yacht')||'Any yacht',service:v('service')||say('occasion')||'Not chosen',date:v('date'),guests:+v('guests')||0,received:new Date().toLocaleDateString('en-CA'),message:[v('message'),extra].filter(Boolean).join('\n\n')||'No message.'});
+  localStorage.setItem('voyager-enquiries',JSON.stringify(all))}catch{}
+ $('sent').textContent=`Thank you, ${(s.name?.value||s['first-name']?.value||'').trim().split(' ')[0]}. We have you down${to?` for ${to}`:''}${why?`, for ${why}`:''}. On the live site this would go to the charter team; this mockup does not send it.`});
 }
 </script>
 </body>
